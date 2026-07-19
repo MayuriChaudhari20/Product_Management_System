@@ -34,8 +34,9 @@ public class ProductDAO {
     // Method to insert a new product
     public boolean insertProduct(Product product) {
         String sql = "INSERT INTO products\r\n"
-        		+ "(ProductName, Description, Category, Price, StockLevel, username)\r\n"
-        		+ "VALUES (?, ?, ?, ?, ?, ?)";
+        		+ //"(ProductName, Description, Category, Price, StockLevel, username)\r\n"
+        		"(ProductName, Description, Category, Price, StockLevel)\r\n"
+        		+ "VALUES (?, ?, ?, ?, ?)";
         boolean rowInserted = false;
 
         try {

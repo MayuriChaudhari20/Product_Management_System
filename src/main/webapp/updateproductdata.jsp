@@ -1,50 +1,62 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-	pageEncoding="UTF-8"%>
-
-<%@ page import="java.sql.*"%>
+<%@ page import="java.sql.*" %>
 
 <%
-
 String productId = request.getParameter("productID");
 
 String productName = "";
 String description = "";
 String category = "";
-double price = 0;
+double price = 0.0;
 int stockLevel = 0;
 
-try {
+Connection con = null;
+PreparedStatement ps = null;
+ResultSet rs = null;
 
-	Class.forName("com.mysql.cj.jdbc.Driver");
+try{
 
-	Connection con = DriverManager.getConnection(
-	"jdbc:mysql://localhost:3306/product",
-	"root",
-	"");
+    Class.forName("com.mysql.jdbc.Driver");
 
-	PreparedStatement ps = con.prepareStatement(
-	"SELECT * FROM products WHERE ProductID=?");
+    con = DriverManager.getConnection(
+            "jdbc:mysql://localhost:3306/product",
+            "root",
+            "");
 
-	ps.setString(1, productId);
+    String sql="SELECT ProductName,Description,Category,Price,StockLevel FROM products WHERE ProductID=?";
 
-	ResultSet rs = ps.executeQuery();
+    ps = con.prepareStatement(sql);
 
-	if (rs.next()) {
+    ps.setInt(1,Integer.parseInt(productId));
 
-		productName = rs.getString("ProductName");
-		description = rs.getString("Description");
-		category = rs.getString("Category");
-		price = rs.getDouble("Price");
-		stockLevel = rs.getInt("StockLevel");
-	}
+    rs = ps.executeQuery();
 
-	con.close();
+    if(rs.next()){
 
-} catch (Exception e) {
+        productName = rs.getString("ProductName");
+        description = rs.getString("Description");
+        category = rs.getString("Category");
+        price = rs.getDouble("Price");
+        stockLevel = rs.getInt("StockLevel");
 
-	e.printStackTrace();
+    }else{
+
+        out.println("<h2 style='color:red'>No Product Found</h2>");
+
+    }
+
+}catch(Exception e){
+
+    out.println("<pre>");
+    e.printStackTrace(new java.io.PrintWriter(out));
+    out.println("</pre>");
+
+}finally{
+
+    if(rs!=null) rs.close();
+    if(ps!=null) ps.close();
+    if(con!=null) con.close();
+
 }
-
 %>
 
 <!DOCTYPE html>
@@ -418,10 +430,10 @@ select option {
 			</label>
 
 			<input type="text"
-				class="form-control"
-				id="productName"
-				name="productName"
-				value="<%= productName %>"
+class="form-control"
+id="productName"
+name="productName"
+value="<%=productName%>"
 				placeholder="Enter product name"
 				required>
 
@@ -436,9 +448,9 @@ select option {
 			</label>
 
 			<textarea class="form-control"
-				id="description"
-				name="description"
-				rows="4"
+id="description"
+name="description"
+rows="4"
 				placeholder="Enter product description"
 				required><%= description %></textarea>
 
@@ -452,43 +464,29 @@ select option {
 
 			</label>
 
-			<select class="form-control"
-				id="category"
-				name="category"
-				required>
+			<select class="form-control" id="category" name="category">
 
-				<option value="Beauty"
-				<%= category.equals("Beauty") ? "selected" : "" %>>
-				Beauty
-				</option>
+<option value="Beauty" <%=category.equals("Beauty")?"selected":""%>>Beauty</option>
 
-				<option value="Books"
-				<%= category.equals("Books") ? "selected" : "" %>>
-				Books
-				</option>
+<option value="Books" <%=category.equals("Books")?"selected":""%>>Books</option>
 
-				<option value="Clothing & Accessories"
-				<%= category.equals("Clothing & Accessories") ? "selected" : "" %>>
-				Clothing & Accessories
-				</option>
+<option value="Clothing & Accessories" <%=category.equals("Clothing & Accessories")?"selected":""%>>
+Clothing & Accessories
+</option>
 
-				<option value="Computer & Accessories"
-				<%= category.equals("Computer & Accessories") ? "selected" : "" %>>
-				Computer & Accessories
-				</option>
+<option value="Computer & Accessories" <%=category.equals("Computer & Accessories")?"selected":""%>>
+Computer & Accessories
+</option>
 
-				<option value="Electronics"
-				<%= category.equals("Electronics") ? "selected" : "" %>>
-				Electronics
-				</option>
+<option value="Electronics" <%=category.equals("Electronics")?"selected":""%>>
+Electronics
+</option>
 
-				<option value="Health & Care"
-				<%= category.equals("Health & Care") ? "selected" : "" %>>
-				Health & Care
-				</option>
+<option value="Health & Care" <%=category.equals("Health & Care")?"selected":""%>>
+Health & Care
+</option>
 
-			</select>
-
+</select>
 		</div>
 
 		<div class="form-group">
@@ -500,11 +498,11 @@ select option {
 			</label>
 
 			<input type="number"
-				step="0.01"
-				class="form-control"
-				id="price"
-				name="price"
-				value="<%= price %>"
+step="0.01"
+class="form-control"
+id="price"
+name="price"
+value="<%=price%>"
 				placeholder="Enter product price"
 				required>
 
@@ -519,10 +517,10 @@ select option {
 			</label>
 
 			<input type="number"
-				class="form-control"
-				id="stockLevel"
-				name="stockLevel"
-				value="<%= stockLevel %>"
+class="form-control"
+id="stockLevel"
+name="stockLevel"
+value="<%=stockLevel%>"
 				placeholder="Enter stock level"
 				required>
 
